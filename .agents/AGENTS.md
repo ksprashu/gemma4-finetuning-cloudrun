@@ -9,9 +9,9 @@ This document serves as the single source of truth for design decisions, codebas
 The documentation website is a **Single-Page Application (SPA)** optimized for fast load-times, offline-friendly access, and premium aesthetics.
 
 ### Codebase Layout
-* **Source Shell Template**: [knowledgebase/src/shell_template.html](file:///Users/ksprashanth/code/sandbox/gemma4-finetuning/knowledgebase/src/shell_template.html) — Contains the CSS layout, dark mode toggles, fuzzy search engine, and overall layout shell.
-* **Modular Chapters**: Located under [knowledgebase/src/chapters/](file:///Users/ksprashanth/code/sandbox/gemma4-finetuning/knowledgebase/src/chapters/) (e.g., `introduction.html`, `chapter1.html`, ... `chapter9.html`).
-* **Compiler Script**: [scripts/compile_docs.py](file:///Users/ksprashanth/code/sandbox/gemma4-finetuning/scripts/compile_docs.py) — A Python compiler that aggregates all modular HTML chapters, injects them into the shell template's `<!-- {{CHAPTERS_CONTENT}} -->` token, and outputs the final production-ready page to `knowledgebase/index.html`.
+* **Source Shell Template**: [knowledgebase/src/shell_template.html](../knowledgebase/src/shell_template.html) — Contains the CSS layout, dark mode toggles, fuzzy search engine, and overall layout shell.
+* **Modular Chapters**: Located under [knowledgebase/src/chapters/](../knowledgebase/src/chapters/) (e.g., `introduction.html`, `chapter1.html`, ... `chapter9.html`).
+* **Compiler Script**: [scripts/compile_docs.py](../scripts/compile_docs.py) — A Python compiler that aggregates all modular HTML chapters, injects them into the shell template's `<!-- {{CHAPTERS_CONTENT}} -->` token, and outputs the final production-ready page to `index.html`.
 
 ---
 
