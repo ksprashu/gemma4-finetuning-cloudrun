@@ -3432,10 +3432,12 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
                 <div class="widget-card" style="background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin: 1.5rem 0; box-shadow: var(--shadow-sm); display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
                     <div>
                         <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary); text-transform: uppercase; margin-bottom: 0.75rem; letter-spacing: 0.05em;">File Tree Visualization</div>
-                        <pre style="font-family: 'JetBrains Mono', monospace !important; font-size: 0.8rem !important; padding: 1rem !important; background-color: hsl(220, 25%, 6%) !important; margin: 0 !important; line-height: 1.5;"><code style="color: #38bdf8 !important;">gemma4-finetuning/
+                        <pre style="font-family: 'JetBrains Mono', monospace !important; font-size: 0.8rem !important; padding: 1rem !important; background-color: hsl(220, 25%, 6%) !important; margin: 0 !important; line-height: 1.5;"><code style="color: #38bdf8 !important;">gemma4-finetuning-cloudrun/
+├── <span style="color: #34d399;">index.html</span>            # Interactive Encyclopaedia dashboard
+├── <span style="color: #34d399;">LICENSE</span>               # Apache 2.0 License
 ├── <span style="color: #34d399;">requirements.txt</span>      # Shared Python dependencies
 ├── <span style="color: #34d399;">README.md</span>             # Comprehensive operational guide
-├── <span style="color: #34d399;">gemma_finetuning_wf.png</span> # Pipeline infographic
+├── <span style="color: #34d399;">gemma_finetuning_workflow.png</span> # Pipeline infographic
 │
 ├── <span style="color: #fb7185; font-weight: bold;">deploy/</span>               # GCP YAML Configurations
 │   ├── Dockerfile.serve  # FastAPI Serving container
@@ -3447,7 +3449,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 │   ├── create_colab_notebook.py # Jupyter notebook compiler
 │   └── gemma4_colab_finetuning.ipynb # OOM-safe playground
 │
-├── <span style="color: #fb7185; font-weight: bold;">scripts/</span>              # Orchestration Bash scripts
+├── <span style="color: #fb7185; font-weight: bold;">scripts/</span>              # Orchestration &amp; build scripts
+│   ├── compile_docs.py   # Compiles knowledgebase/src/ into index.html
 │   ├── run_step1_generate_dataset.sh
 │   ├── run_step2_upload_to_gcs.sh
 │   ├── run_step3_deploy_training_job.sh
@@ -3460,11 +3463,12 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 │   ├── serve.py          # FastAPI serving application
 │   ├── generate_dataset.py # Synthetic data compiler
 │   ├── evaluation_check.py # Accuracy &amp; precision verify
+│   ├── test_notebook_precision.py # Notebook static checker
 │   └── test_client.py    # OpenAI-compatible test client
 │
-└── <span style="color: #fb7185; font-weight: bold;">knowledgebase/</span>        # Interactive Encyclopedia Docs
-    ├── 1_runtimes.md     # Model runtimes comparisons
-    ├── index.html        # This interactive web dashboard</code></pre>
+└── <span style="color: #fb7185; font-weight: bold;">knowledgebase/</span>        # Developer Knowledge Base
+    ├── 1_runtimes.md .. 6_agy_dataset_prep.md
+    └── src/              # Modular HTML chapters &amp; shell template</code></pre>
                     </div>
                     <div style="display: flex; flex-direction: column; justify-content: center; gap: 0.75rem;">
                         <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em;">Component Architecture</div>

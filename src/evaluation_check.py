@@ -264,8 +264,8 @@ def main():
         print("❌ Error: You must specify either --url <cloud_run_service_url> to run a remote API evaluation,")
         print("   or --local (along with optional --adapter_path) to run local PyTorch validation.")
         print("\nExamples:")
-        print("   python evaluation_check.py --url https://gemma-4-serve-xxxxxx.a.run.app")
-        print("   python evaluation_check.py --local --adapter_path ./results")
+        print("   python src/evaluation_check.py --url https://gemma-4-serve-xxxxxx.a.run.app")
+        print("   python src/evaluation_check.py --local --adapter_path ./results")
         sys.exit(1)
 
 if __name__ == "__main__":

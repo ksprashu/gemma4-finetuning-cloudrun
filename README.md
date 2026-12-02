@@ -28,12 +28,12 @@ For maximum ease-of-use and production readiness, we have provided **6 atomic or
 
 | Script | Purpose | Key Environment Variables |
 | :--- | :--- | :--- |
-| [run_step1_generate_dataset.sh](file:///Users/ksprashanth/code/sandbox/gemma4-finetuning/scripts/run_step1_generate_dataset.sh) | Compiles synthetic dataset. | `DATASET_SIZE` (default: 2000), `OUTPUT_FILE` (default: `sentiment_dataset.jsonl`) |
-| [run_step2_upload_to_gcs.sh](file:///Users/ksprashanth/code/sandbox/gemma4-finetuning/scripts/run_step2_upload_to_gcs.sh) | Resolves GCP project, creates GCS bucket (if needed) and uploads the dataset. | `PROJECT_ID`, `BUCKET_NAME`, `REGION` (default: `us-central1`), `OUTPUT_FILE` |
-| [run_step3_deploy_training_job.sh](file:///Users/ksprashanth/code/sandbox/gemma4-finetuning/scripts/run_step3_deploy_training_job.sh) | Enables APIs, secures Hugging Face token in Secret Manager, builds training Docker image, and registers the serverless GPU Cloud Run Job. | `PROJECT_ID`, `BUCKET_NAME`, `REGION`, `HF_TOKEN`, `REPO_NAME` (default: `gemma-4-repo`), `JOB_NAME` (default: `gemma-4-finetune`), `MODEL_ID` (default: `google/gemma-4-E4B-it`), `GCS_PREFIX` (default: `gemma-4-adapters`) |
-| [run_step4_run_evaluation.sh](file:///Users/ksprashanth/code/sandbox/gemma4-finetuning/scripts/run_step4_run_evaluation.sh) | Runs model precision verification against a remote serving endpoint or locally using PyTorch. | `PROJECT_ID`, `REGION`, `EVAL_MODE` (`1` = Remote, `2` = Local), `SERVICE_NAME` (default: `gemma-4-serve`), `SERVICE_URL`, `MODEL_ID`, `ADAPTER_PATH` |
-| [run_step5_deploy_serving.sh](file:///Users/ksprashanth/code/sandbox/gemma4-finetuning/scripts/run_step5_deploy_serving.sh) | Builds serving image and deploys the FastAPI server to Cloud Run with GPU, mounting GCS adapters on-the-fly. | `PROJECT_ID`, `BUCKET_NAME`, `REGION`, `REPO_NAME`, `SERVICE_NAME`, `MODEL_ID`, `GCS_PREFIX` |
-| [run_step6_test_inference.sh](file:///Users/ksprashanth/code/sandbox/gemma4-finetuning/scripts/run_step6_test_inference.sh) | Exercises `/health`, raw prompt `/generate`, and chat completions endpoints using `curl`. | `PROJECT_ID`, `REGION`, `SERVICE_NAME`, `SERVICE_URL` |
+| [run_step1_generate_dataset.sh](scripts/run_step1_generate_dataset.sh) | Compiles synthetic dataset. | `DATASET_SIZE` (default: 2000), `OUTPUT_FILE` (default: `sentiment_dataset.jsonl`) |
+| [run_step2_upload_to_gcs.sh](scripts/run_step2_upload_to_gcs.sh) | Resolves GCP project, creates GCS bucket (if needed) and uploads the dataset. | `PROJECT_ID`, `BUCKET_NAME`, `REGION` (default: `us-central1`), `OUTPUT_FILE` |
+| [run_step3_deploy_training_job.sh](scripts/run_step3_deploy_training_job.sh) | Enables APIs, secures Hugging Face token in Secret Manager, builds training Docker image, and registers the serverless GPU Cloud Run Job. | `PROJECT_ID`, `BUCKET_NAME`, `REGION`, `HF_TOKEN`, `REPO_NAME` (default: `gemma-4-repo`), `JOB_NAME` (default: `gemma-4-finetune`), `MODEL_ID` (default: `google/gemma-4-E4B-it`), `GCS_PREFIX` (default: `gemma-4-adapters`) |
+| [run_step4_run_evaluation.sh](scripts/run_step4_run_evaluation.sh) | Runs model precision verification against a remote serving endpoint or locally using PyTorch. | `PROJECT_ID`, `REGION`, `EVAL_MODE` (`1` = Remote, `2` = Local), `SERVICE_NAME` (default: `gemma-4-serve`), `SERVICE_URL`, `MODEL_ID`, `ADAPTER_PATH` |
+| [run_step5_deploy_serving.sh](scripts/run_step5_deploy_serving.sh) | Builds serving image and deploys the FastAPI server to Cloud Run with GPU, mounting GCS adapters on-the-fly. | `PROJECT_ID`, `BUCKET_NAME`, `REGION`, `REPO_NAME`, `SERVICE_NAME`, `MODEL_ID`, `GCS_PREFIX` |
+| [run_step6_test_inference.sh](scripts/run_step6_test_inference.sh) | Exercises `/health`, raw prompt `/generate`, and chat completions endpoints using `curl`. | `PROJECT_ID`, `REGION`, `SERVICE_NAME`, `SERVICE_URL` |
 
 ### How to Run the Pipeline (Zero Configuration Example)
 If you have configured your local terminal via `gcloud config set project YOUR_PROJECT_ID`, you can run the entire pipeline interactively with zero manual environment configuration. The scripts will automatically resolve your active project and walk you through deployment options:
@@ -100,7 +100,9 @@ export EVAL_MODE=1
 ## 🏗️ Project Architecture & Components
 
 ```
-/Users/ksprashanth/code/sandbox/gemma4-finetuning/
+gemma4-finetuning-cloudrun/
+├── index.html                  # Compiled single-page Encyclopaedia dashboard
+├── LICENSE                     # Apache 2.0 License
 ├── requirements.txt            # Shared Python dependencies
 ├── README.md                   # This comprehensive operational guide
 ├── gemma_finetuning_workflow.png # End-to-end pipeline infographic
@@ -115,7 +117,8 @@ export EVAL_MODE=1
 │   ├── create_colab_notebook.py # Compiler script for Colab notebook
 │   └── gemma4_colab_finetuning.ipynb # Interactive, OOM-safe Colab notebook
 │
-├── scripts/                    # Portable orchestration shell scripts
+├── scripts/                    # Portable orchestration & build scripts
+│   ├── compile_docs.py         # Compiles knowledgebase/src/ into index.html
 │   ├── run_step1_generate_dataset.sh
 │   ├── run_step2_upload_to_gcs.sh
 │   ├── run_step3_deploy_training_job.sh
@@ -137,7 +140,8 @@ export EVAL_MODE=1
     ├── 3_finetuning.md         # Fine-tuning and PEFT guide
     ├── 4_evaluation.md         # LLM evaluation methodologies
     ├── 5_our_lessons.md        # Technical retrospective & OOM guides
-    └── index.html              # HTML dashboard for knowledge base
+    ├── 6_agy_dataset_prep.md   # Agentic dataset synthesis with AGY guide
+    └── src/                    # Modular HTML chapters & shell template
 ```
 
 ---
@@ -208,7 +212,7 @@ You have two powerful pathways to prepare your training dataset:
 ### Pathway A: Local Programmatic Script
 We have provided a programmatic generator to compile highly-nuanced sentiment analysis data. It outputs exactly 2,000 unique records covering linguistic edge-cases (double negations, sarcasm, slang, mixed-sentiments, emojis, and typos):
 ```bash
-python generate_dataset.py
+python src/generate_dataset.py
 ```
 This writes the dataset locally to `sentiment_dataset.jsonl` matching Gemma's conversational training schema:
 ```json
@@ -273,11 +277,11 @@ gcloud artifacts repositories create gemma-4-repo \
 gcloud auth configure-docker us-central1-docker.pkg.dev
 
 # 3. Build and push the Fine-Tuning image
-docker build -t us-central1-docker.pkg.dev/YOUR_PROJECT_ID/gemma-4-repo/gemma-4-train:latest -f Dockerfile.train .
+docker build -t us-central1-docker.pkg.dev/YOUR_PROJECT_ID/gemma-4-repo/gemma-4-train:latest -f deploy/Dockerfile.train .
 docker push us-central1-docker.pkg.dev/YOUR_PROJECT_ID/gemma-4-repo/gemma-4-train:latest
 
 # 4. Build and push the Serving image
-docker build -t us-central1-docker.pkg.dev/YOUR_PROJECT_ID/gemma-4-repo/gemma-4-serve:latest -f Dockerfile.serve .
+docker build -t us-central1-docker.pkg.dev/YOUR_PROJECT_ID/gemma-4-repo/gemma-4-serve:latest -f deploy/Dockerfile.serve .
 docker push us-central1-docker.pkg.dev/YOUR_PROJECT_ID/gemma-4-repo/gemma-4-serve:latest
 ```
 
@@ -290,7 +294,7 @@ Cloud Run Jobs are run-to-completion containers, allowing execution runtimes up 
 ### How are GPUs configured on Cloud Run?
 **Yes!** Cloud Run is fully configured to spin up NVIDIA L4 GPUs. This is handled either via declarative YAML or direct CLI flags:
 
-- **Declarative Spec (`job.yaml` & `service.yaml`)**:
+- **Declarative Spec (`deploy/job.yaml` & `deploy/service.yaml`)**:
   - The `limits` key contains `nvidia.com/gpu: '1'`.
   - The `nodeSelector` specifies `run.googleapis.com/accelerator: nvidia-l4`.
   - The annotations include `run.googleapis.com/gpu-zonal-redundancy-disabled: 'true'` (mandatory for GPUs on Cloud Run).
@@ -298,7 +302,7 @@ Cloud Run Jobs are run-to-completion containers, allowing execution runtimes up 
 - **Imperative CLI flags**: If you choose not to use YAML files, you can deploy them using direct command-line arguments (shown below).
 
 ### How the Dataset is Loaded during Training
-Our `train.py` script automatically recognizes `gs://` paths. When the Cloud Run Job boots, it:
+Our `src/train.py` script automatically recognizes `gs://` paths. When the Cloud Run Job boots, it:
 1. Detects that `--dataset_name_or_path` points to `gs://your-gemma-gcp-bucket/datasets/sentiment_dataset.jsonl`.
 2. Downloads the JSONL file to a secure, local temporary directory inside the running container.
 3. Loads it using the Hugging Face `datasets` library.
@@ -306,7 +310,7 @@ Our `train.py` script automatically recognizes `gs://` paths. When the Cloud Run
 
 ### Option A: Deploying via Declarative YAML (Recommended)
 
-1. Open [job.yaml](file:///Users/ksprashanth/code/sandbox/gemma4-finetuning/deploy/job.yaml) and configure the environment variables:
+1. Open [deploy/job.yaml](deploy/job.yaml) and configure the environment variables:
    - Replace `YOUR_PROJECT_ID` in the container image field.
    - Enter your actual `HF_TOKEN` (or use Secret Manager reference).
    - Point your dataset and storage args:
@@ -376,7 +380,7 @@ When the FastAPI app boots:
 
 ### Option A: Deploying via Declarative YAML (Recommended)
 
-1. Configure [service.yaml](file:///Users/ksprashanth/code/sandbox/gemma4-finetuning/deploy/service.yaml):
+1. Configure [deploy/service.yaml](deploy/service.yaml):
    - Replace image with your serving repository URL.
    - Point the `LORA_ADAPTER_PATH` environment variable:
      ```yaml
@@ -416,7 +420,7 @@ Once deployed, retrieve the service URL and query it.
 
 ### A. Run via Python Client (Automatic Token Stats)
 ```bash
-python test_client.py \
+python src/test_client.py \
     --url "https://gemma-4-serve-xxxxxx.a.run.app" \
     --mode chat \
     --prompt "Classify the sentiment: 'Oh brilliant, another meeting scheduled for Friday at 5 PM...'"
@@ -440,7 +444,7 @@ curl -X POST "https://gemma-4-serve-xxxxxx.a.run.app/v1/chat/completions" \
 
 ## 🎓 Google Colab Companion Notebook (For Free GPU Testing)
 
-For developers who do not have immediate access to Google Cloud Run or prefer to prototype entirely in their browser, we have provided an interactive, self-contained companion notebook: **`gemma4_colab_finetuning.ipynb`**.
+For developers who do not have immediate access to Google Cloud Run or prefer to prototype entirely in their browser, we have provided an interactive, self-contained companion notebook: **[notebooks/gemma4_colab_finetuning.ipynb](notebooks/gemma4_colab_finetuning.ipynb)**.
 
 You can upload this `.ipynb` file directly to [Google Colab](https://colab.research.google.com/) and run it on a free-tier **NVIDIA T4 GPU**.
 
@@ -458,4 +462,10 @@ If you want to modify the notebook's structure or add cell contents, edit the co
 ```bash
 python3 notebooks/create_colab_notebook.py
 ```
-This will compile a brand new `gemma4_colab_finetuning.ipynb` file from scratch, maintaining structural formatting and Colab Form field schemas.
+This will compile a brand new `notebooks/gemma4_colab_finetuning.ipynb` file from scratch, maintaining structural formatting and Colab Form field schemas.
+
+---
+
+## 📄 License
+
+This project is licensed under the Apache License 2.0. See [LICENSE](LICENSE) for details.

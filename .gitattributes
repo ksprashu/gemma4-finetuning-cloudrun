@@ -1,0 +1,4 @@
+# Treat the compiled documentation SPA and its modular HTML chapters as
+# documentation so GitHub Linguist classifies the repository by its Python,
+# Jupyter Notebook, and Shell source code rather than HTML.
+*.html linguist-documentation

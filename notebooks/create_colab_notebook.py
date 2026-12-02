@@ -1199,8 +1199,8 @@ def build_notebook():
         "",
         "### 🌐 Deploying to Google Cloud Run",
         "Now that your adapter weights are safely stored in GCS (Option 3) or Hugging Face (Option 2), you can immediately transition to serving this model in production:",
-        "- Check out our local server script **`serve.py`** in this workspace. It sets up an OpenAI-compatible FastAPI endpoints and downloads your adapters dynamically during startup.",
-        "- We have provided a complete Docker setup (`Dockerfile.serve` and `service.yaml`) so you can deploy this serving container directly to **Google Cloud Run on Serverless GPUs** in just one command!",
+        "- Check out our local server script **`src/serve.py`** in this repository. It sets up OpenAI-compatible FastAPI endpoints and downloads your adapters dynamically during startup.",
+        "- We have provided a complete Docker setup (`deploy/Dockerfile.serve` and `deploy/service.yaml`) so you can deploy this serving container directly to **Google Cloud Run on Serverless GPUs** in just one command!",
         "",
         "Keep up the amazing work in your AI journey!"
     ])
